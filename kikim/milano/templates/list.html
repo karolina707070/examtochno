@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Товары</title>
+    <link rel="icon" href="{% static 'Icon.png'%}" type="image/x-icon">
+</head>
+<body>
+<header>
+    <img src="{% static 'Icon.png'%}" width="50">
+
+<div style="text-align: right; ">
+  {% if role == 'admin' %}
+  <a href="{% url 'add'%}">Добавить товар</a>
+  {% endif %}
+</div>
+</header>
+
+
+<div style="text-align: right; padding: 10px;">
+  {% if role == 'guest'%}
+  <span>Гость</span>
+  <a href="{% url 'login'%}">Войти</a>
+  {% else %}
+  <span>{{ full_name }}</span>
+  <a href="{% url 'logout'%}">Выйти</a>
+  {% endif %}
+</div>
+
+{% if show_filters %}
+<p>Сортировать:
+<a href="?sort=kolvo">По количеству--</a>
+<a href="?sort=-kolvo">По количеству</a>
+</p>
+
+<form method="get" style="padding: 10px;">
+  <input type="text" name="search" value="{{ search_tovar}}" placeholder="Найти">
+  <select name="postavshik">
+    <option value="">Все</option>
+    {% for p in postavshiks %}
+    <option value="{{ p.id }}" {% if postavshik_filter == p.id|stringformat:"s" %} selected {% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Применить</button>
+  {% if search_tovar or postavshik_filter %}
+  <a href="{% url 'list'%}">Сброс</a>
+  {% endif %}
+</form>
+{% endif %}
+
+
+
+{% for t in tovary %}
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr bgcolor="
+{% if t.discount > 15 %}#2E8B57
+{% elif t.kolvo < 0 %}blue
+{% else %}white{% endif %}">
+        <td width="200">
+            {% if t.photo %}
+            <img src="{% static 'images/'%}{{t.photo}}" width="300" height="200">
+            {% else %}
+            <img src="{% static 'images/picture.png'%}" width="300" height="200">
+            {% endif%}
+        </td>
+        <td>
+            <p><strong>{{ t.category }}|{{ t.name }}</strong></p>
+            <p><strong>Описание товара: </strong>{{ t.description }}</p>
+            <p><strong>Производитель: </strong>{{ t.proizvoditel }}</p>
+            <p><strong>Поставщик: </strong>{{ t.postavshik }}</p>
+            <p>
+                <strong>Цена: </strong>
+                {% if t.discount > 0 %}
+                <span style="text-decoration: line-through; color: red;">{{ t.price }}руб</span>
+                <span>{{ t.itogovaya_cena }}рублей</span>
+                {% else %}
+                <span>{{ t.price }}руб</span>
+                {% endif %}
+            </p>
+            <p><strong>Единица измерения: </strong>{{ t.edinica }}</p>
+            <p><strong>Количество на складе: </strong>{{ t.kolvo }}</p>
+
+            {% if role == 'admin' %}
+                <a href="{% url 'delete' t.id %}" onclick="return confirm('Вы уверены? ')" >УДАЛИТЬ</a>
+                <br>
+                <a href="{% url 'edit' t.id %}" >Редактировать</a>
+            {% endif %}
+        </td>
+
+        <td width="200" align="center">
+            <p><strong>{{ t.discount }}%</strong></p>
+        </td>
+    </tr>
+</table>
+{% empty %}
+<p>Ничего не найдено</p>
+{% endfor %}
+
+
+</body>
+</html>
